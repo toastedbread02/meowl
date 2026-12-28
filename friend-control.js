@@ -104,7 +104,7 @@
   }
 
   function friendsSyncAllowed() {
-    return Boolean(window.meowlConsent && window.meowlConsent.has("friends"));
+    return Boolean(window.CookieConsent && window.CookieConsent.consent && window.CookieConsent.consent.statistics);
   }
 
   function buildPayload() {
@@ -286,7 +286,7 @@
       const friendElement = document.createElement("li");
       friendElement.className = "meowl-friend-meta";
       friendElement.textContent = !friendsSyncAllowed()
-        ? "Live friend sync is off. Turn it on in Cookies & tracking settings."
+        ? "Live friend sync is off. Allow statistics in the Cookiebot banner to turn it on."
         : serverReachable === false
           ? "Can't reach the friend server — showing the last known stats."
           : "Stats refresh on their own every few seconds.";
@@ -495,8 +495,8 @@
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && !panel.hidden) hidePanel();
   });
-  document.addEventListener("meowl-consent-changed", (event) => {
-    if (event.detail && event.detail.friends) {
+  function handleConsentChange() {
+    if (friendsSyncAllowed()) {
       pushProfile(true);
       if (!panel.hidden) startRefreshLoop();
       return;
@@ -504,7 +504,10 @@
     stopRefreshLoop();
     serverReachable = null;
     renderFriends();
-  });
+  }
+  for (const eventName of ["CookiebotOnLoad", "CookiebotOnAccept", "CookiebotOnDecline"]) {
+    window.addEventListener(eventName, handleConsentChange);
+  }
   window.addEventListener("meowl-profile-updated", () => pushProfile(true));
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") {
