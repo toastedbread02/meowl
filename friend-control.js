@@ -103,6 +103,10 @@
     return Math.max(0, Math.floor(number));
   }
 
+  function friendsSyncAllowed() {
+    return Boolean(window.meowlConsent && window.meowlConsent.has("friends"));
+  }
+
   function buildPayload() {
     const profile = readStorage(PROFILE_KEY, {});
     const progress = readStorage(PROGRESS_KEY, {});
@@ -121,6 +125,7 @@
   }
 
   async function pushProfile(force = false) {
+    if (!friendsSyncAllowed()) return;
     const payload = buildPayload();
     if (!payload) return;
     const key = JSON.stringify(payload);
@@ -280,9 +285,11 @@
     if (live.length) {
       const friendElement = document.createElement("li");
       friendElement.className = "meowl-friend-meta";
-      friendElement.textContent = serverReachable === false
-        ? "Can't reach the friend server — showing the last known stats."
-        : "Stats refresh on their own every few seconds.";
+      friendElement.textContent = !friendsSyncAllowed()
+        ? "Live friend sync is off. Turn it on in Cookies & tracking settings."
+        : serverReachable === false
+          ? "Can't reach the friend server — showing the last known stats."
+          : "Stats refresh on their own every few seconds.";
       list.append(friendElement);
     }
     if (!friends.length) {
@@ -299,6 +306,11 @@
   async function refreshFriends() {
     const friends = readFriends().filter((friend) => typeof friend.id === "string");
     if (!friends.length) {
+      renderFriends();
+      return;
+    }
+    if (!friendsSyncAllowed()) {
+      serverReachable = null;
       renderFriends();
       return;
     }
@@ -331,6 +343,10 @@
 
   function startRefreshLoop() {
     stopRefreshLoop();
+    if (!friendsSyncAllowed()) {
+      renderFriends();
+      return;
+    }
     refreshFriends();
     refreshTimer = setInterval(refreshFriends, REFRESH_MS);
   }
@@ -478,6 +494,16 @@
   shareButton.addEventListener("click", () => copyOwnId(profileStatus));
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && !panel.hidden) hidePanel();
+  });
+  document.addEventListener("meowl-consent-changed", (event) => {
+    if (event.detail && event.detail.friends) {
+      pushProfile(true);
+      if (!panel.hidden) startRefreshLoop();
+      return;
+    }
+    stopRefreshLoop();
+    serverReachable = null;
+    renderFriends();
   });
   window.addEventListener("meowl-profile-updated", () => pushProfile(true));
   document.addEventListener("visibilitychange", () => {

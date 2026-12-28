@@ -4,7 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Meowl</title>
-  <script defer src="https://cloud.umami.is/script.js" data-website-id="a170e7cc-cf0a-484f-a5db-dd786746b95e"></script>
   <link rel="icon" type="image/png" href="icon.png">
   <style>
     * {
@@ -1046,6 +1045,58 @@
       #daily-challenge-panel { padding: 14px; }
     }
 
+    #meowl-consent-banner {
+      position: fixed;
+      left: 50%;
+      bottom: 16px;
+      z-index: 40;
+      box-sizing: border-box;
+      width: min(560px, calc(100vw - 24px));
+      max-height: min(82dvh, 560px);
+      overflow: auto;
+      padding: 16px;
+      border: 1px solid #222;
+      border-radius: 4px;
+      background: #fff;
+      color: #111;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, .35);
+      font: 15px/1.45 system-ui, sans-serif;
+      transform: translateX(-50%);
+    }
+    #meowl-consent-banner[hidden] { display: none; }
+    #meowl-consent-banner h2 { margin: 0 0 8px; font-size: 1.2rem; outline: none; }
+    #meowl-consent-banner p { margin: 0 0 10px; }
+    .meowl-consent-group {
+      margin: 0 0 10px;
+      padding: 8px 12px 10px;
+      border: 1px solid #ddd;
+      border-radius: 3px;
+    }
+    .meowl-consent-group legend { padding: 0 4px; font-weight: 700; font-size: 14px; }
+    .meowl-consent-option { display: flex; align-items: flex-start; gap: 8px; margin: 6px 0; }
+    .meowl-consent-option input { flex: 0 0 auto; width: 18px; height: 18px; margin: 2px 0 0; accent-color: #2f9e44; }
+    .meowl-consent-option span { display: grid; gap: 2px; }
+    .meowl-consent-option strong { font-size: 14px; }
+    .meowl-consent-option small { color: #555; font-size: 13px; }
+    .meowl-consent-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .meowl-consent-actions button {
+      min-height: 40px;
+      padding: 8px 14px;
+      border: 1px solid #222;
+      border-radius: 3px;
+      background: #eee;
+      color: #111;
+      font: 600 14px/1.2 system-ui, sans-serif;
+      cursor: pointer;
+    }
+    #meowl-consent-accept { background: #2f9e44 !important; border-color: #14532d !important; color: #fff !important; }
+    .meowl-consent-actions button:focus-visible { outline: 3px solid #325dff; outline-offset: 3px; }
+
+    @media (max-width: 480px) {
+      #meowl-consent-banner { bottom: 10px; padding: 12px; }
+      .meowl-consent-actions button { flex: 1 1 auto; }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       #daily-challenge-launch,
       .daily-target,
@@ -1095,6 +1146,40 @@
         <span id="meowl-settings-no-ui-description">Hides the buttons, popups and achievement toasts, leaving just the Meowl and its banner. Your XP and achievements still count. Refresh the page to turn it off.</span>
       </div>
       <button id="meowl-settings-no-ui" type="button" role="switch" aria-checked="false" aria-labelledby="meowl-settings-no-ui-label" aria-describedby="meowl-settings-no-ui-description" class="meowl-switch"></button>
+    </div>
+    <div class="meowl-setting">
+      <div class="meowl-setting-text">
+        <strong id="meowl-settings-privacy-label">Cookies &amp; tracking</strong>
+        <span id="meowl-settings-privacy-description">Change your choice for analytics and live friend sync.</span>
+      </div>
+      <button id="meowl-settings-privacy" type="button" aria-labelledby="meowl-settings-privacy-label" aria-describedby="meowl-settings-privacy-description">Manage</button>
+    </div>
+  </section>
+  <section id="meowl-consent-banner" role="dialog" aria-modal="false" aria-labelledby="meowl-consent-title" hidden>
+    <h2 id="meowl-consent-title" tabindex="-1">Cookies &amp; tracking</h2>
+    <p>Meowl saves your profile, daily progress, settings and friends list in this browser. Nothing else runs unless you allow it below.</p>
+    <fieldset class="meowl-consent-group">
+      <legend>Cookies &amp; storage</legend>
+      <label class="meowl-consent-option">
+        <input type="checkbox" checked disabled>
+        <span><strong>Necessary</strong><small>Local storage for your username, daily challenge progress, settings and friend list. Always on so the game works.</small></span>
+      </label>
+    </fieldset>
+    <fieldset class="meowl-consent-group">
+      <legend>Tracking &amp; data sharing</legend>
+      <label class="meowl-consent-option">
+        <input id="meowl-consent-analytics" type="checkbox">
+        <span><strong>Analytics</strong><small>Loads Umami analytics to count page views and clicks. Umami does not use cookies.</small></span>
+      </label>
+      <label class="meowl-consent-option">
+        <input id="meowl-consent-friends" type="checkbox">
+        <span><strong>Friends sync</strong><small>Sends your name, points, XP and achievements to the Meowl friend server so friends can see your live stats.</small></span>
+      </label>
+    </fieldset>
+    <div class="meowl-consent-actions">
+      <button id="meowl-consent-accept" type="button">Accept all</button>
+      <button id="meowl-consent-reject" type="button">Reject optional</button>
+      <button id="meowl-consent-save" type="button">Save choices</button>
     </div>
   </section>
   <div id="daily-challenge-backdrop" hidden></div>
@@ -1219,6 +1304,7 @@
   <audio id="admin-audio" src="meowlwow.mp3" loop preload="auto"></audio>
   <audio id="disco-audio" src="disco.mp3" preload="auto"></audio>
   <canvas id="floating-meowls" aria-hidden="true"></canvas>
+  <script src="consent.js"></script>
   <script src="daily-challenge.js"></script>
   <script src="friend-control.js"></script>
   <script src="settings.js"></script>
@@ -1267,6 +1353,7 @@
     const adminCollisionDelayMax = 0.05;
     function trackMeowlEvent(name, properties) {
       try {
+        if (!window.meowlConsent || !window.meowlConsent.has("analytics")) return;
         const tracker = window.umami;
         if (!tracker || typeof tracker.track !== "function") return;
         const result = tracker.track(name, properties);
